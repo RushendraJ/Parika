@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { ProductCard } from "@/components/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,7 +10,14 @@ import { cn } from "@/lib/utils";
 export function ShopSection({ section, title, image }: { section: Section; title: string; image: string }) {
   const { data: products, isLoading } = useProducts(section);
   const categories = section === "jewellery" ? jewelleryCategories : ethnicCategories;
-  const [active, setActive] = useState<string>("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const validNames = new Set(["All", ...categories.map((c) => c.name)]);
+  const paramCategory = searchParams.get("category");
+  const initial = paramCategory && validNames.has(paramCategory) ? paramCategory : "All";
+  const [active, setActive] = useState<string>(initial);
+  useEffect(() => {
+    setActive(paramCategory && validNames.has(paramCategory) ? paramCategory : "All");
+  }, [paramCategory, section]);
   const shown = (products ?? []).filter((p) => active === "All" || p.category === active);
 
   return (
@@ -28,7 +36,10 @@ export function ShopSection({ section, title, image }: { section: Section; title
           {["All", ...categories.map((c) => c.name)].map((name) => (
             <button
               key={name}
-              onClick={() => setActive(name)}
+              onClick={() => {
+                setActive(name);
+                setSearchParams(name === "All" ? {} : { category: name }, { replace: true });
+              }}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm transition-colors",
                 active === name

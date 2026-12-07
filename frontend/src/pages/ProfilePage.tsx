@@ -48,8 +48,8 @@ export default function ProfilePage() {
       });
       setUser(res.user);
       toast.success("Profile saved");
-    } catch {
-      toast.error("Could not save. Please try again.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -69,7 +69,8 @@ export default function ProfilePage() {
             {form.full_name || "My profile"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {user?.email}
+            {user?.email || user?.phone}
+            {user?.email && user?.phone && <> · {user.phone}</>}
             {since && <> · Member since {since}</>}
           </p>
         </div>

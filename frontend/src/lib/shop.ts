@@ -4,22 +4,42 @@ import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { api, ApiError, assetUrl } from "@/lib/api";
 import { ethnicCategories, jewelleryCategories } from "@/lib/catalog";
-import type { CartLine, Product, Section, WishlistLine } from "@/types";
+import type { CartLine, Product, Reel, Section, WishlistLine } from "@/types";
 
-export type { Product, Section };
+export type { Product, Reel, Section };
 
 const categoryImages = new Map([...jewelleryCategories, ...ethnicCategories].map((c) => [c.name, c.image]));
 
+/** All unique photos for a product, or its category thumbnail as a fallback. */
+export function productImages(p: { imageUrl: string | null; images?: string[]; category?: string }): string[] {
+  const unique = Array.from(
+    new Set(
+      [p.imageUrl, ...(p.images ?? [])]
+        .filter((url): url is string => Boolean(url))
+        .map(assetUrl),
+    ),
+  );
+  if (unique.length > 0) return unique;
+  const fallback = p.category ? categoryImages.get(p.category) : undefined;
+  return fallback ? [fallback] : [];
+}
+
 /** Uploaded photo, or the category thumbnail as a fallback. */
-export function productImage(p: { imageUrl: string | null; category?: string }): string {
-  if (p.imageUrl) return assetUrl(p.imageUrl);
-  return (p.category ? categoryImages.get(p.category) : undefined) || "";
+export function productImage(p: { imageUrl: string | null; images?: string[]; category?: string }): string {
+  return productImages(p)[0] ?? "";
 }
 
 export function useProducts(section?: Section) {
   return useQuery({
     queryKey: ["products", section ?? "all"],
     queryFn: () => api<Product[]>(`/products${section ? `?section=${section}` : ""}`),
+  });
+}
+
+export function useReels(section?: Section) {
+  return useQuery({
+    queryKey: ["reels", section ?? "all"],
+    queryFn: () => api<Reel[]>(`/reels${section ? `?section=${section}` : ""}`),
   });
 }
 

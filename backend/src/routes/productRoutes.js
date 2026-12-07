@@ -10,7 +10,7 @@ const router = Router();
 
 router.get("/", listProducts);
 router.post("/", protect, adminOnly, uploadProductImage, validate(productSchema), createProduct);
-router.patch("/:id", protect, adminOnly, validate(idParam, "params"), validate(productPatchSchema), updateProduct);
+router.patch("/:id", protect, adminOnly, uploadProductImage, validate(idParam, "params"), validate(productPatchSchema), updateProduct);
 router.delete("/:id", protect, adminOnly, validate(idParam, "params"), deleteProduct);
 
 export default router;

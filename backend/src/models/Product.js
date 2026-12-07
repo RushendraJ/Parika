@@ -12,8 +12,11 @@ const productSchema = new mongoose.Schema(
     category: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 1 },
     mrp: { type: Number, min: 1, default: null },
-    // Either a path like "/uploads/abc.jpg" (admin upload) or null (frontend shows the category photo)
+    // Either a path like "/uploads/abc.jpg" (admin upload), "/images/..." (static), or null (category fallback)
     imageUrl: { type: String, default: null },
+    // Additional gallery angles/views (each unique, not duplicating imageUrl)
+    images: { type: [String], default: [] },
+    stock: { type: Number, min: 0, default: 10 },
     inStock: { type: Boolean, default: true },
   },
   { timestamps: true },

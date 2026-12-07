@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import { CartItem } from "../models/CartItem.js";
 import { Order } from "../models/Order.js";
+import { Product } from "../models/Product.js";
 import { createRazorpayOrder, isValidSignature, razorpayAvailable } from "../services/razorpay.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -15,15 +16,34 @@ export const paymentConfig = (_req, res) =>
     upiName: env.upiName,
   });
 
+async function restoreStock(items) {
+  for (const item of items) {
+    if (!item.product) continue;
+    const prod = await Product.findById(item.product);
+    if (!prod) continue;
+    prod.stock = (prod.stock ?? 0) + item.quantity;
+    prod.inStock = prod.stock > 0;
+    await prod.save();
+  }
+}
+
 /** POST /api/orders - builds an order from the signed-in user's cart, priced from the database. */
 export const placeOrder = asyncHandler(async (req, res) => {
   const { paymentMethod, upiUtr, ...address } = req.body;
   const cart = await CartItem.find({ user: req.user._id }).populate("product");
-  const lines = cart.filter((l) => l.product && l.product.inStock);
+  const lines = cart.filter((l) => l.product && l.product.inStock && (l.product.stock ?? 1) > 0);
   if (lines.length === 0) throw ApiError.badRequest("Your cart is empty");
 
   if (paymentMethod === "online" && !razorpayAvailable()) {
     throw ApiError.badRequest("Online card payment is not available yet");
+  }
+
+  // Verify stock availability for all lines before creating the order
+  for (const l of lines) {
+    const available = typeof l.product.stock === "number" ? l.product.stock : 1;
+    if (available < l.quantity) {
+      throw ApiError.badRequest(`Only ${available} left in stock for ${l.product.name}`);
+    }
   }
 
   const items = lines.map((l) => ({
@@ -34,6 +54,15 @@ export const placeOrder = asyncHandler(async (req, res) => {
     imageUrl: l.product.imageUrl,
   }));
   const total = orderTotal(items);
+
+  // Atomically decrement stock for each ordered product
+  for (const l of lines) {
+    const prod = l.product;
+    const nextStock = Math.max(0, (prod.stock ?? l.quantity) - l.quantity);
+    prod.stock = nextStock;
+    prod.inStock = nextStock > 0;
+    await prod.save();
+  }
 
   const initialStatus = paymentMethod === "online" ? "awaiting_payment" : "confirmed";
 
@@ -56,6 +85,7 @@ export const placeOrder = asyncHandler(async (req, res) => {
       await order.save();
     } catch (err) {
       console.error("Razorpay order error:", err?.message || err);
+      await restoreStock(items);
       await order.deleteOne();
       throw new ApiError(502, "Payment service error, please try again");
     }
@@ -93,14 +123,27 @@ export const myOrders = asyncHandler(async (req, res) => {
   res.json(await Order.find({ user: req.user._id }).sort({ createdAt: -1 }));
 });
 
-/** GET /api/orders (admin) */
+/** GET /api/orders (admin) - returns complete order history with customer account info */
 export const allOrders = asyncHandler(async (_req, res) => {
-  res.json(await Order.find().sort({ createdAt: -1 }));
+  const orders = await Order.find()
+    .populate("user", "fullName email phone")
+    .sort({ createdAt: -1 });
+  res.json(orders);
 });
 
 /** PATCH /api/orders/:id/status (admin) */
 export const updateOrderStatus = asyncHandler(async (req, res) => {
-  const order = await Order.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  const order = await Order.findById(req.params.id);
   if (!order) throw ApiError.notFound("Order not found");
+
+  const prevStatus = order.status;
+  const nextStatus = req.body.status;
+  if (prevStatus !== "cancelled" && nextStatus === "cancelled") {
+    await restoreStock(order.items);
+  }
+
+  order.status = nextStatus;
+  await order.save();
+  await order.populate("user", "fullName email phone");
   res.json(order);
 });

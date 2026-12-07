@@ -51,14 +51,14 @@ function initials(name: string) {
 export function SiteHeader() {
   const { user, loading, signOut, isAdmin } = useAuth();
   const navigate = useNavigate();
-  const displayName = user?.fullName || user?.email?.split("@")[0] || "";
+  const displayName = user?.fullName || user?.email?.split("@")[0] || user?.phone || "";
 
   const navLink =
     "eyebrow relative py-2 text-foreground/80 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-8 md:grid-cols-[1fr_auto_1fr] md:gap-4">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:h-20 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <Link to="/" className="flex min-w-0 items-center gap-2 justify-self-start sm:gap-3">
           <img src={logo} alt="Parika logo" width={44} height={44} className="size-9 shrink-0 sm:size-11" />
           <span className="truncate font-display text-2xl font-semibold tracking-[0.12em] text-primary sm:text-3xl">
@@ -66,7 +66,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-10 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           <NavLink to="/jewellery" className={({ isActive }) => cn(navLink, isActive && "text-primary")}>
             Jewellery
           </NavLink>
@@ -74,6 +74,10 @@ export function SiteHeader() {
           <NavLink to="/ethnic-wear" className={({ isActive }) => cn(navLink, isActive && "text-primary")}>
             Ethnic Wear
           </NavLink>
+          <span className="text-gold">✦</span>
+          <Link to="/#reels" className={navLink}>
+            Shop by Reels
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1 justify-self-end sm:gap-2">
@@ -96,7 +100,7 @@ export function SiteHeader() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="font-normal">
                   <p className="font-display text-base text-primary">{displayName}</p>
-                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user.email || user.phone}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -144,13 +148,17 @@ export function SiteHeader() {
       </div>
 
       {/* Mobile category switcher */}
-      <nav className="flex items-center justify-center gap-6 border-t border-border/60 py-2 md:hidden">
+      <nav className="flex items-center justify-center gap-5 border-t border-border/60 py-2 lg:hidden">
         <Link to="/jewellery" className={navLink}>
           Jewellery
         </Link>
         <span className="text-gold">✦</span>
         <Link to="/ethnic-wear" className={navLink}>
           Ethnic Wear
+        </Link>
+        <span className="text-gold">✦</span>
+        <Link to="/#reels" className={navLink}>
+          Reels
         </Link>
       </nav>
     </header>

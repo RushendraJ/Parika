@@ -6,6 +6,7 @@ import heroEthnic from "@/assets/hero-ethnic.jpg";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { CollectionExplorer } from "@/components/collection-explorer";
 import { Testimonials } from "@/components/testimonials";
+import { VideoReelsSection } from "@/components/video-reels-section";
 
 
 type ChoiceProps = {
@@ -86,6 +87,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <VideoReelsSection />
       <CollectionExplorer />
       <Testimonials />
     </>

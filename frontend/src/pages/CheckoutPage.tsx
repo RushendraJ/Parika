@@ -71,8 +71,13 @@ export default function CheckoutPage() {
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(upiUri)}`;
 
   useEffect(() => {
-    const name = user?.fullName;
-    if (name) setForm((f) => ({ ...f, full_name: f["full_name"] || name }));
+    if (!user) return;
+    setForm((f) => ({
+      ...f,
+      full_name: f["full_name"] || user.fullName || "",
+      phone: f["phone"] || user.phone || "",
+      city: f["city"] || user.city || "",
+    }));
   }, [user]);
 
   useEffect(() => {
@@ -182,9 +187,8 @@ export default function CheckoutPage() {
           <h2 className="font-display text-2xl font-semibold">Payment method</h2>
           <RadioGroup value={method} onValueChange={(v) => setMethod(v as "upi" | "online" | "cod")} className="space-y-3">
             {/* Direct UPI Option */}
-            <div className={`rounded-xl border transition-all ${
-              method === "upi" ? "border-gold bg-gold/5 shadow-sm" : "border-border hover:border-gold/50"
-            }`}>
+            <div className={`rounded-xl border transition-all ${method === "upi" ? "border-gold bg-gold/5 shadow-sm" : "border-border hover:border-gold/50"
+              }`}>
               <label className="flex cursor-pointer items-start gap-3.5 p-4">
                 <RadioGroupItem value="upi" className="mt-1" />
                 <div className="flex-1">
@@ -289,9 +293,8 @@ export default function CheckoutPage() {
             </div>
 
             {/* Cards & Netbanking Option (Razorpay) */}
-            <label className={`flex items-start gap-3.5 rounded-xl border p-4 transition-all ${
-              online?.available ? "cursor-pointer hover:border-gold" : "opacity-60 cursor-not-allowed"
-            } ${method === "online" ? "border-gold bg-gold/5 shadow-sm" : "border-border"}`}>
+            <label className={`flex items-start gap-3.5 rounded-xl border p-4 transition-all ${online?.available ? "cursor-pointer hover:border-gold" : "opacity-60 cursor-not-allowed"
+              } ${method === "online" ? "border-gold bg-gold/5 shadow-sm" : "border-border"}`}>
               <RadioGroupItem value="online" disabled={!online?.available} className="mt-1" />
               <div className="flex-1">
                 <div className="flex items-center gap-2">
@@ -308,9 +311,8 @@ export default function CheckoutPage() {
             </label>
 
             {/* Cash on Delivery Option */}
-            <label className={`flex items-start gap-3.5 rounded-xl border p-4 transition-all cursor-pointer hover:border-gold ${
-              method === "cod" ? "border-gold bg-gold/5 shadow-sm" : "border-border"
-            }`}>
+            <label className={`flex items-start gap-3.5 rounded-xl border p-4 transition-all cursor-pointer hover:border-gold ${method === "cod" ? "border-gold bg-gold/5 shadow-sm" : "border-border"
+              }`}>
               <RadioGroupItem value="cod" className="mt-1" />
               <div className="flex-1">
                 <div className="flex items-center gap-2">

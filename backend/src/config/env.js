@@ -1,6 +1,10 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 
-dotenv.config();
+import { normalizePhone } from "../utils/phone.js";
+
+dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.env") });
 
 const required = ["MONGODB_URI", "JWT_SECRET"];
 
@@ -24,6 +28,10 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   adminEmail: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+  adminPhones: (process.env.ADMIN_PHONE || "")
+    .split(",")
+    .map((p) => normalizePhone(p))
+    .filter(Boolean),
   adminPassword: process.env.ADMIN_PASSWORD || "",
   adminName: process.env.ADMIN_NAME || "Parika Admin",
   googleClientId: process.env.GOOGLE_CLIENT_ID || "",
@@ -37,6 +45,15 @@ export const env = {
     user: process.env.SMTP_USER || "",
     pass: process.env.SMTP_PASS || "",
     from: process.env.MAIL_FROM || "Parika <no-reply@parika.example>",
+  },
+  sms: {
+    twilioSid: process.env.TWILIO_ACCOUNT_SID || "",
+    twilioToken: process.env.TWILIO_AUTH_TOKEN || "",
+    twilioFrom: process.env.TWILIO_FROM_NUMBER || "",
+    twilioVerifySid: process.env.TWILIO_VERIFY_SERVICE_SID || "",
+    fast2SmsKey: process.env.FAST2SMS_API_KEY || "",
+    msg91AuthKey: process.env.MSG91_AUTH_KEY || "",
+    msg91TemplateId: process.env.MSG91_TEMPLATE_ID || "",
   },
 };
 

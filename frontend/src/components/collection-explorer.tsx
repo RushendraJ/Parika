@@ -51,7 +51,7 @@ function CollectionPanel({ title, subtitle, to, categories }: PanelProps) {
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <Link
-                to={to}
+                to={`${to}?category=${encodeURIComponent(c.name)}`}
                 className="group/item flex items-center gap-4 rounded-xl p-2 transition-colors hover:bg-accent"
               >
                 <img

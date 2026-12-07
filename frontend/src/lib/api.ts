@@ -48,7 +48,8 @@ export async function api<T = unknown>(path: string, { method = "GET", body, for
   return data as T;
 }
 
-/** Turns a stored image path ("/uploads/x.jpg") into a URL the browser can load. */
+/** Turns a stored image path ("/uploads/x.jpg" or "/images/x.jpg") into a URL the browser can load. */
 export function assetUrl(path: string): string {
-  return /^https?:\/\//.test(path) ? path : `${API_BASE}${path}`;
+  if (/^https?:\/\//.test(path)) return path;
+  return path.startsWith("/uploads/") ? `${API_BASE}${path}` : path;
 }

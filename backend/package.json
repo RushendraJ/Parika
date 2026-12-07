@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "dev": "nodemon -e js,mjs,json,env src/server.js",
     "seed": "node src/seed/seed.js",
+    "seed:bangles": "node src/seed/seed.js --sync-bangles",
     "seed:destroy": "node src/seed/seed.js --destroy"
   },
   "engines": {

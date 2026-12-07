@@ -12,7 +12,7 @@ export function errorHandler(err, _req, res, _next) {
 
   if (err instanceof multer.MulterError) {
     status = 400;
-    message = err.code === "LIMIT_FILE_SIZE" ? "Image must be 5 MB or smaller" : err.message;
+    message = err.code === "LIMIT_FILE_SIZE" ? "Uploaded file exceeds the maximum allowed size" : err.message;
   } else if (err.name === "CastError") {
     status = 400;
     message = "Invalid id";
